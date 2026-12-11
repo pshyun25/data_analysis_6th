@@ -1,0 +1,10 @@
+{
+  "black-formatter.interpreter": [
+    "C:\\Users\\user\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe"
+  ],
+  "black-formatter.importStrategy": "useBundled",
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  }
+}
