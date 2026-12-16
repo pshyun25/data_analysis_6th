@@ -37,8 +37,8 @@ date = "2026-12-13"
 # 아래에 풀이를 작성하고 사번과 날짜를 바꿔서도 확인해 보세요.
 text = employee_id.strip().upper()
 team = text[0]
-len = len(text)
-num = team + "*" * (len - 3) + text[-2:]
+len_id = len(text)
+num = team + "*" * (len_id - 3) + text[-2:]
 
 date_split = date.split("-")
 is_ok = (int(date_split[2]) % 2) == (int(text[-2:]) % 2)
