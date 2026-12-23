@@ -89,49 +89,49 @@ import os
 # ? 09_02 실습 3. 합계에서 빠진 검사 기록 확인하기
 #! 파일명: 09_ict_inspection_dirty.csv
 
-filename = input("파일명:")
-filename = os.path.join("data", filename)
+# filename = input("파일명:")
+# filename = os.path.join("data", filename)
 
-value_sum = 0
-total_count = 0
-sum_count = 0
-num_list = []
-excuse = {"빈칸": 0, "문자": 0, "칸 없음": 0}
+# value_sum = 0
+# total_count = 0
+# count = 0
+# num_list = []
+# errors = {"빈칸": 0, "문자": 0, "칸 없음": 0}
 
-try:
-    with open(filename, "r", encoding="UTF-8") as f:
-        rows = list(csv.reader(f))
-        total_count = len(rows) - 1
-except FileNotFoundError:
-    print("파일 없음")
-
-
-for row in rows[1:]:
-    try:
-        value = row[2]
-        num_list.append(float(value))
-        value_sum += float(value)
-        sum_count += 1
-
-    except ValueError:
-        if value.strip() == "":
-            excuse["빈칸"] += 1
-        else:
-            excuse["문자"] += 1
-        continue
-
-    except IndexError:
-        excuse["칸 없음"] += 1
-        continue
+# try:
+#     with open(filename, "r", encoding="UTF-8") as f:
+#         rows = list(csv.reader(f))[1:]
+#         total_count = len(rows)
+# except FileNotFoundError:
+#     print("파일 없음")
 
 
-print(num_list)
+# for row in rows:
+#     try:
+#         value = row[2]
+#         num_list.append(float(value))
+#         value_sum += float(value)
+#         count += 1
 
-print(
-    f"전체 {total_count}건, 집계 {sum_count}건, 제외 {total_count-sum_count}건, 합계 {value_sum}"
-)
+#     except ValueError:
+#         if value.strip() == "":  # * 또는 if str(e).endswith("''") :
+#             errors["빈칸"] += 1
+#         else:
+#             errors["문자"] += 1
+#         continue
 
-print(excuse)
+#     except IndexError:
+#         errors["칸 없음"] += 1
+#         continue
+
+
+# print(num_list)
+
+# print(
+#     f"전체 {total_count}건, 집계 {count}건, 제외 {total_count-count}건, 합계 {value_sum:.2f}"
+# )
+
+# print(errors)
 
 
 # ? 09_02 실습 4. 검사 파일 하나가 빠져도 계속 읽기
@@ -149,48 +149,53 @@ print(excuse)
 
 #     try:
 #         with open(path, "r", encoding="UTF-8") as f:
-#             rows = list(csv.reader(f))
+#             f.read()
 #             read_count += 1
 
 #     except FileNotFoundError:
 #         print("파일 없음:", filename)
+#         continue
 
-# print("읽은 파일:", read_count)
+# print(f"읽은 파일: {read_count}개")
 
 
 # ? 09_02 실습 5. 측정 실패 표시가 평균에 미치는 영향
-#! 파일명: 09_ict_inspection_dirty.csv
-# 실습 3에서 숫자만 담은 num_list
 
 filename = os.path.join("data", "09_ict_inspection_dirty.csv")
 
-with open(filename, "r", encoding="UTF-8") as f:
-    rows = list(csv.reader(f))
-    total_count = len(rows) - 1
+# 검증 전
+value_sum = 0  # 모든 값 총합
+count = 0  # 숫자 기준에 맞는 경우 수
+# 검증 후
+check_value_sum = 0  # 검증 기준을 만족하는 모든 값 총함
+check_error_count = 0  # 검증 기준에 맞지 않는 경우 수
 
 max = float(input("상한:"))
 min = float(input("하한:"))
-total_count = 0
-error_count = 0
-check_num_sum = 0
 
-for row in rows[1:]:
-    total_count += 1
+with open(filename, "r", encoding="UTF-8") as f:
+    rows = list(csv.reader(f))[1:]
+    total_count = len(rows)
+
+for row in rows:
     try:
         value = row[2]
+        value_sum += float(value)
+        count += 1
         if not (min <= float(value) <= max):
-            error_count += 1
             raise ValueError("상한과 하한 범위 밖")
         else:
-            check_num_sum += float(value)
+            check_value_sum += float(value)
 
     except ValueError:
-        error_count += 1
+        check_error_count += 1
         continue
 
     except IndexError:
-        error_count += 1
+        check_error_count += 1
         continue
 
-print(f"검증 전 {sum_count}건, 평균 {value_sum / sum_count:.2f}")
-print(f"검증 후 {total_count-error_count}건, 평균 {check_num_sum / total_count:.2f}")
+check_count = check_count = total_count - check_error_count  # 검증 기준에 맞는 경우 수
+
+print(f"검증 전 {count}건, 평균 {value_sum / count:.2f}")
+print(f"검증 후 {check_count}건, 평균 {check_value_sum / check_count:.2f}")
