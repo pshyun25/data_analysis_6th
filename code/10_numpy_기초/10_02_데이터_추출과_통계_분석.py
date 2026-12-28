@@ -169,3 +169,164 @@ print(condition2.sum(), condition2.mean() * 100)
 tq = np.array([2, 2, 21, 2, 3, 2, 2, 3, 2, 147])
 bool_arr = tq > 10
 print(bool_arr.sum(), bool_arr.mean())
+
+
+#! 10_02 실습 6. 센서별 평균과 표준편차 구하기
+#
+# 1. 각 행은 1회, 3회, 10회, 21회 측정 기록입니다. 열 순서는 회전수, 토크입니다.
+# 2. 네 번의 측정에 대해 센서별 평균이 나오도록 계산 방향을 지정하세요.
+# 3. 같은 방향으로 센서별 표준편차를 구하세요. NumPy 기본값(ddof=0)을 사용하세요.
+# 4. 평균과 표준편차를 소수 첫째 자리까지 반올림해 한 줄씩 출력하세요.
+# 5. 각 결과에 값이 두 개씩 나오는 이유를 설명하세요.
+#
+# 예상 결과
+# [3315.    43.8]
+# [1942.7   60. ]
+
+data = np.array(
+    [
+        [4603, 2],
+        [4967, 21],
+        [3632, 147],
+        [58, 5],
+    ]
+)
+
+print(np.round(data.mean(axis=0), 1))
+print(np.round(data.std(axis=0), 1))
+
+
+#! 10_02 실습 7. 파일에서 회전수를 불러와 통계 내기
+#
+# 1. file_path가 가리키는 CSV에서 첫 줄의 열 이름을 건너뛰고 회전수 열만 불러오세요.
+# 2. 전체 회전수의 평균을 구하세요.
+# 3. 표준편차를 구하세요. NumPy 기본값(ddof=0)을 사용하세요.
+# 4. 최솟값과 최댓값을 구하세요.
+# 5. 평균, 표준편차, 최솟값과 최댓값을 아래처럼 출력하세요.
+#    다른 값에 비해 최솟값이 유난히 작은 이유를 생각해 보세요.
+#
+# 예상 결과
+# 4212.6
+# 1144.9
+# 58.0 4987.0
+
+file_path = "data/10_mct_tool.csv"
+
+f_rot = np.loadtxt(file_path, delimiter=",", skiprows=1, usecols=4, encoding="utf-8")
+print(f_rot.mean())
+print(f_rot.std())
+print(f_rot.min(), f_rot.max())
+
+
+#! 10_02 실습 8. 걸러낸 값들만 모아 통계 내기
+#
+# 1. file_path가 가리키는 CSV에서 첫 줄의 열 이름을 건너뛰고 토크 열만 불러오세요.
+# 2. 토크가 10을 초과하는 값만 골라내세요.
+# 3. 선택한 값을 원래 순서대로 출력하세요.
+# 4. 선택한 값의 개수와 평균을 한 줄에 출력하세요.
+# 5. 전체 토크의 평균도 출력하고 선택한 값의 평균과 얼마나 차이 나는지 확인하세요.
+#
+# 예상 결과
+# [ 21. 147. 146.  21.]
+# 4 83.8
+# 10.7
+#
+# 평균 차이는 반올림 전의 값으로 비교하고, 평균은 출력할 때 소수 첫째 자리까지 표시하세요.
+
+file_path = "data/10_mct_tool.csv"
+f_torque = np.loadtxt(file_path, delimiter=",", skiprows=1, usecols=5, encoding="utf-8")
+cond = f_torque[f_torque > 10]
+print(cond)
+print(cond.size, np.round(cond.mean(), 1))
+print(np.round(f_torque.mean(), 1))
+
+
+#! 10_02 실습 9. 불러오기부터 통계까지 한 흐름으로
+#
+# 1. file_path가 가리키는 CSV에서 첫 줄의 열 이름을 건너뛰고 회전수와 토크 두 열을 함께 불러오세요.
+# 2. 불러온 배열의 형태와 자료형을 한 줄에 출력하세요.
+# 3. 회전수 열만 따로 꺼내세요.
+# 4. 회전수가 2000 미만인 시점의 회전수만 골라내세요.
+# 5. 선택한 시점의 개수와 평균 회전수를 한 줄에 출력하고, 다음 줄에 전체 평균을 출력하세요.
+#    두 평균은 소수 첫째 자리까지 표시하세요.
+#
+# 예상 결과
+# (40, 2) float64
+# 4 933.0
+# 4212.6
+
+file_path = "data/10_mct_tool.csv"
+rq = np.loadtxt(file_path, delimiter=",", skiprows=1, usecols=(4, 5), encoding="utf-8")
+print(rq.shape, rq.dtype)
+rot = rq[:, 0]
+# print(rot)
+cond = rot[rot < 2000]
+print(cond.size, np.round(cond.mean(), 1))
+print(np.round(rot.mean(), 1))
+
+
+# ! 수업
+# ? 중앙값은 절대오차를 최소화하는 값
+
+
+def read_data(path):
+    return np.loadtxt(path, delimiter=",", skiprows=1, encoding="utf-8", dtype=str)
+
+
+def get_col_stats(data, col_idx):
+    selected_col = data[:, col_idx].astype(int)
+    avg = selected_col.mean()
+    median = np.median(selected_col)
+    std = selected_col.std()
+    return round(avg, 2), round(median, 2), round(std, 2)
+
+
+def check_low_rpm(data):
+    rpm = data[:, 3].astype(int)
+    low_rpms = rpm < 2000
+    return data[:, 0][low_rpms], rpm[low_rpms]
+
+
+def get_rpm_variation(data):
+    rpm = data[:, 3].astype(int)
+    rpm_goal = data[:, 5].astype(int)
+    return rpm_goal - rpm
+
+
+def print_data_summary(data, name):
+    avg, median, std = get_col_stats(data, 3)
+    low_time, low_rpm = check_low_rpm(data)
+    print(f"""{name}
+평균: {avg}, 중앙값: {median}, 표준편차: {std}
+저속 경과초: {low_time}
+저속 회전수: {low_rpm}
+회전수 2000 미만 데이터 개수: {low_rpm.size}
+""")
+
+
+mct_a = read_data("data/10_mct_A.csv")
+mct_b = read_data("data/10_mct_B.csv")
+
+a_avg, a_median, a_std = get_col_stats(mct_a, 3)
+b_avg, b_median, b_std = get_col_stats(mct_b, 3)
+
+print_data_summary(name="mct_a", data=mct_a)
+print_data_summary(name="mct_b", data=mct_b)
+
+
+# 회전수와 목표회전수 차이
+a_variation = get_rpm_variation(mct_a)
+print(f"""[mct_a] 
+회전수와 목표회전수 차이: {a_variation}
+평균: {round(a_variation.mean(),2)}
+중앙값: {np.median(a_variation)}
+표준편차: {round(a_variation.std(),2)}
+""")
+
+b_variation = get_rpm_variation(mct_b)
+print(f"""[mct_b] 
+회전수와 목표회전수 차이: {b_variation}
+평균: {round(b_variation.mean(),2)}
+중앙값: {np.median(b_variation)}
+표준편차: {round(b_variation.std(),2)}
+""")
