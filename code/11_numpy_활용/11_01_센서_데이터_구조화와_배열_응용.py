@@ -79,13 +79,13 @@ print(round(fixed.mean(), 1))
 cycle_label = np.where(cycle < 50, 0, np.where(cycle < 1000, 1, 2))
 counts = np.bincount(cycle_label)
 print(counts)
-print(f"정상 {counts[0]}개, 경고 {counts[1]}개, 잼 {counts[2]}개")
-total_counts = counts.sum()
-print(
-    counts[0] / total_counts,
-    counts[1] / total_counts,
-    counts[2] / total_counts,
-)
+total_counts = cycle_label.size
+print(counts / total_counts)
+# print(
+#     counts[0] / total_counts,
+#     counts[1] / total_counts,
+#     counts[2] / total_counts,
+# )
 
 
 #! 11_01 실습 5. 다중 센서 행렬 만들고 구간 잘라내기
@@ -116,6 +116,20 @@ data = np.stack([cycle, cyl_pres, casting_pres, force])
 print(data.shape)
 print(data[:, -10:].shape)
 
+# ? 다른 풀이
+print("=====실습 5번 다른풀이(행렬 사용)=====")
+data = np.genfromtxt(
+    "data/11_diecasting_series.csv",
+    delimiter=",",
+    skip_header=1,
+    usecols=(1, 2, 3, 4),
+    encoding="utf-8",
+)
+print(data.shape)
+data_ = data.T  # ? 역행렬. 아래의 tanspose()와 동일.
+data__ = data.transpose()
+print(data_.shape, data__.shape)
+
 
 #! 11_01 실습 6. 이상 시점 한 번에 정리하기
 #
@@ -141,7 +155,15 @@ max_diff_idx = np.argmax(change)
 print(time[max_diff_idx], time[max_diff_idx + 1])
 
 warning = (cycle >= 50) | (cyl_pres < 150)
-# print(warning)
+print(warning)
 print(warning.mean())
+
+print("===토드리더코드===")
+warning = np.where((cycle >= 50) | (pres < 150), 1, 0)
+print(warning)
+print(warning.mean())
+
 # print(np.argsort(cycle))
 print(np.argsort(cycle)[-1] + 1, np.argsort(cycle)[-2] + 1, np.argsort(cycle)[-3] + 1)
+# ? 내림차순 후 앞의 세 개를 가져옴
+print(time[np.argsort(cycle, descending=True)[:3]].astype(int))
